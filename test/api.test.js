@@ -69,3 +69,78 @@ test('stop sends the stop order to the device shadow', async () => {
 	assert.deepStrictEqual(JSON.parse(last.init.body).shadow.properties.desired.Cook_Command,
 		{ id: 1000, mode: 'grill', temp: 0, 'seconds set': 0, smoke: 0, 'skip preheat': 0 })
 })
+
+// ---- starting / changing a cook ----
+const { cookCommand, commandMatches } = require('../lib/api')
+
+function grillCloud({ reported, connected = true }) {
+	const sent = []
+	const { c } = cloud((url, init) => {
+		if (url.endsWith('/oauth/token')) return token()
+		if (url.includes('/householdsEndUser')) return reply(200, { households: ['house1'] })
+		if (init.method === 'PATCH') {
+			sent.push(JSON.parse(init.body).shadow.properties.desired.Cook_Command)
+			return reply(200, {})
+		}
+		if (url.endsWith('/devices/d1'))
+			return reply(200, { deviceId: 'd1', shadow: { properties: { reported: { Cook_Command: reported(sent) } } } })
+		return reply(200, { items: [{ deviceId: 'd1', connectivityStatus: { connected } }] })
+	})
+	c.sleep = async () => {}
+	c.ackTries = 3
+	return { c, sent }
+}
+const settings = { mode: 'grill', seconds: 900, temp: 3 }
+
+test('cook order in the firmware spelling, probe targets kept', () => {
+	assert.deepStrictEqual(cookCommand({ mode: 'air crisp', seconds: 600, temp: 200, smoke: true, skipPreheat: true, probes: [59, null] }),
+		{ mode: 'air crisp', 'seconds set': 600, temp: 200, smoke: 1, 'skip preheat': 1, probe0: { mode: 'manual', setpoint: 59 } })
+})
+
+test('an echo counts only when every sent field matches, whatever the spelling', () => {
+	const sent = { id: 1001, ...cookCommand({ mode: 'air crisp', seconds: 600, temp: 200 }) }
+	assert.strictEqual(commandMatches({ id: 1001, mode: 'aircrisp', secondsset: 600, temp: 200, smoke: 0, skippreheat: 0 }, sent), true)
+	assert.strictEqual(commandMatches({ id: 1001, mode: 'aircrisp', secondsset: 600, temp: 180, smoke: 0, skippreheat: 0 }, sent), false)
+	assert.strictEqual(commandMatches({ id: 1001 }, sent), false)
+	assert.strictEqual(commandMatches(null, sent), false)
+})
+
+test('start: confirmed when the grill reports the order back, then cleared', async () => {
+	const { c, sent } = grillCloud({ reported: s => s[s.length - 1] || null })
+	await c.startCook('d1', settings)
+	assert.strictEqual(sent[0].id, 1001)
+	assert.strictEqual(sent[0].temp, 3)
+	assert.strictEqual(sent[1], null)
+	assert.strictEqual(sent.length, 2)
+})
+
+test('start: an unconfirmed order is taken back with a stop', async () => {
+	const { c, sent } = grillCloud({ reported: () => null })
+	await assert.rejects(c.startCook('d1', settings), /did not confirm/)
+	assert.strictEqual(sent.length, 2)
+	assert.strictEqual(sent[1].id, 1000)
+})
+
+test('change of a running cook: an unconfirmed order is taken back without stopping the cook', async () => {
+	const { c, sent } = grillCloud({ reported: () => null })
+	await assert.rejects(c.startCook('d1', settings, { running: true }), /did not confirm/)
+	assert.deepStrictEqual(sent.slice(1), [null])
+})
+
+test('start: an order the grill had already reported before is no confirmation', async () => {
+	const old = { id: 1001, ...cookCommand(settings) }
+	const { c } = grillCloud({ reported: () => old })
+	await assert.rejects(c.startCook('d1', settings), /did not confirm/)
+})
+
+test('start: telemetry may confirm instead', async () => {
+	const { c, sent } = grillCloud({ reported: () => null })
+	await c.startCook('d1', settings, { applied: () => true })
+	assert.strictEqual(sent[1], null)
+})
+
+test('start: nothing is sent to an offline grill', async () => {
+	const { c, sent } = grillCloud({ reported: () => null, connected: false })
+	await assert.rejects(c.startCook('d1', settings), /offline/)
+	assert.strictEqual(sent.filter(x => x && x.id === 1001).length, 0)
+})

@@ -1,8 +1,8 @@
 {
   "name": "homebridge-ninja-grill",
   "displayName": "Ninja Grill",
-  "version": "0.1.0",
-  "description": "Ninja Woodfire connected grills in HomeKit: grill and probe temperatures, lid, cooking and food-ready sensors",
+  "version": "0.2.0",
+  "description": "Ninja Woodfire connected grills in HomeKit: temperatures, lid, preheating, cooking and food-ready sensors, and optional control",
   "license": "MIT",
   "author": "Adi Sharabani",
   "main": "index.js",

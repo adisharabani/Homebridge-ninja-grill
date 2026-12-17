@@ -20,15 +20,27 @@
         "title": "Ninja account password",
         "type": "string",
         "required": true,
-        "x-schema-form": { "type": "password" }
+        "x-schema-form": {
+          "type": "password"
+        }
       },
       "region": {
         "title": "Region",
         "type": "string",
         "default": "EU",
         "oneOf": [
-          { "title": "Europe", "enum": ["EU"] },
-          { "title": "North America (untested)", "enum": ["NA"] }
+          {
+            "title": "Europe",
+            "enum": [
+              "EU"
+            ]
+          },
+          {
+            "title": "North America (untested)",
+            "enum": [
+              "NA"
+            ]
+          }
         ]
       },
       "probes": {
@@ -36,11 +48,81 @@
         "type": "boolean",
         "default": true
       },
-      "allowStop": {
-        "title": "Add a switch that can stop a running cook",
-        "description": "On while the grill is cooking; turning it off ends the cook. It never starts one.",
+      "control": {
+        "title": "Control the grill from HomeKit",
+        "description": "Shows the grill as a thermostat: Heat starts a cook (preheat first), Off stops it, and the temperature sets the target. Off by default: without it the plugin only reads.",
         "type": "boolean",
         "default": false
+      },
+      "mode": {
+        "title": "Cook mode for a start from HomeKit",
+        "type": "string",
+        "default": "grill",
+        "oneOf": [
+          {
+            "title": "Grill (Lo / Med / Hi)",
+            "enum": [
+              "grill"
+            ]
+          },
+          {
+            "title": "Smoker",
+            "enum": [
+              "smoker"
+            ]
+          },
+          {
+            "title": "Bake",
+            "enum": [
+              "bake"
+            ]
+          },
+          {
+            "title": "Roast",
+            "enum": [
+              "roast"
+            ]
+          },
+          {
+            "title": "Air Crisp",
+            "enum": [
+              "aircrisp"
+            ]
+          },
+          {
+            "title": "Reheat",
+            "enum": [
+              "reheat"
+            ]
+          },
+          {
+            "title": "Dehydrate",
+            "enum": [
+              "dehydrate"
+            ]
+          }
+        ],
+        "condition": {
+          "functionBody": "return model.control === true;"
+        }
+      },
+      "minutes": {
+        "title": "Cook time for a start from HomeKit (minutes)",
+        "description": "Empty = the mode's usual time (Grill: 15). The timer starts after preheating, once the food is in.",
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1440,
+        "condition": {
+          "functionBody": "return model.control === true;"
+        }
+      },
+      "smoke": {
+        "title": "Woodfire smoke flavour for a start from HomeKit",
+        "type": "boolean",
+        "default": false,
+        "condition": {
+          "functionBody": "return model.control === true;"
+        }
       },
       "pollActive": {
         "title": "Seconds between readings while the grill is on",
