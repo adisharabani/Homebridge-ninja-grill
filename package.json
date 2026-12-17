@@ -1,10 +1,13 @@
 {
   "name": "homebridge-ninja-grill",
-  "displayName": "Ninja Grill",
-  "version": "0.2.0",
+  "displayName": "Ninja Woodfire Grill",
+  "version": "0.2.1",
   "description": "Ninja Woodfire connected grills in HomeKit: temperatures, lid, preheating, cooking and food-ready sensors, and optional control",
   "license": "MIT",
-  "author": "Adi Sharabani",
+  "author": {
+    "name": "Adish",
+    "url": "https://github.com/adisharabani"
+  },
   "main": "index.js",
   "repository": {
     "type": "git",
@@ -16,11 +19,20 @@
   "homepage": "https://github.com/adisharabani/Homebridge-ninja-grill#readme",
   "keywords": [
     "homebridge-plugin",
+    "homebridge",
+    "homekit",
     "ninja",
-    "sharkninja",
+    "ninja-grill",
+    "ninja-woodfire",
     "woodfire",
+    "sharkninja",
+    "shark-ninja",
     "grill",
-    "bbq"
+    "bbq",
+    "barbecue",
+    "smoker",
+    "thermometer",
+    "meat-probe"
   ],
   "engines": {
     "node": ">=20",

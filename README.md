@@ -1,4 +1,10 @@
-# homebridge-ninja-grill
+<p align="center">
+  <img src="https://raw.githubusercontent.com/adisharabani/Homebridge-ninja-grill/main/branding/icon.png" width="140" alt="Ninja Woodfire Grill for Homebridge">
+</p>
+
+# Ninja Woodfire Grill for Homebridge
+
+`homebridge-ninja-grill`, by Adish
 
 A [Homebridge](https://homebridge.io) plugin that shows a connected **Ninja Woodfire** grill in Apple HomeKit.
 
