@@ -1,0 +1,61 @@
+{
+  "pluginAlias": "NinjaGrill",
+  "pluginType": "platform",
+  "singular": true,
+  "headerDisplay": "Shows your connected Ninja grill in HomeKit. Sign in with the account you use in the Ninja app.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "title": "Name",
+        "type": "string",
+        "default": "Ninja Grill"
+      },
+      "email": {
+        "title": "Ninja account email",
+        "type": "string",
+        "required": true
+      },
+      "password": {
+        "title": "Ninja account password",
+        "type": "string",
+        "required": true,
+        "x-schema-form": { "type": "password" }
+      },
+      "region": {
+        "title": "Region",
+        "type": "string",
+        "default": "EU",
+        "oneOf": [
+          { "title": "Europe", "enum": ["EU"] },
+          { "title": "North America (untested)", "enum": ["NA"] }
+        ]
+      },
+      "probes": {
+        "title": "Show the two food probes",
+        "type": "boolean",
+        "default": true
+      },
+      "allowStop": {
+        "title": "Add a switch that can stop a running cook",
+        "description": "On while the grill is cooking; turning it off ends the cook. It never starts one.",
+        "type": "boolean",
+        "default": false
+      },
+      "pollActive": {
+        "title": "Seconds between readings while the grill is on",
+        "type": "integer",
+        "default": 10,
+        "minimum": 5,
+        "maximum": 600
+      },
+      "pollIdle": {
+        "title": "Seconds between readings while the grill is off",
+        "type": "integer",
+        "default": 60,
+        "minimum": 30,
+        "maximum": 3600
+      }
+    }
+  }
+}
